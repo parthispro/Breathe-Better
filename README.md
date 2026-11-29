@@ -122,6 +122,7 @@ Breathe-Better/
 ├── api.py
 ├── aqi.py
 ├── Procfile
+├── pyproject.toml
 ├── requirements.txt
 ├── requirements-py314.txt
 ├── requirements-py315.txt
@@ -135,7 +136,8 @@ Breathe-Better/
 └── tests/
     ├── test_aqi.py
     ├── test_api.py
-    └── test_app.py
+    ├── test_app.py
+    └── test_frontend.mjs
 ```
 
 ## 6. Air Quality & Dispersion Methodology
@@ -179,15 +181,19 @@ Open-Meteo CAMS global atmospheric model data has a ~0.4° (~45 km) spatial reso
 The project uses Pytest for automated unit, integration, and Flask route testing, plus Ruff for linting.
 
 ```bash
-# Run complete test suite with coverage
-.venv/bin/python -m pytest tests/ -v --cov=aqi --cov=api --cov=app --cov-report=term-missing
+# Run complete Python test suite with coverage (enforces >= 95%)
+.venv/bin/python -m pytest tests/ -v --cov --cov-report=term-missing
 
 # Run individual test modules
 .venv/bin/python -m pytest tests/test_aqi.py -v
 .venv/bin/python -m pytest tests/test_api.py -v
 .venv/bin/python -m pytest tests/test_app.py -v
 
-# Run static checks
+# Run frontend unit tests & JS syntax check (zero external deps)
+node --check static/app.js
+node --test tests/test_frontend.mjs
+
+# Run strict static checks (configured in pyproject.toml)
 .venv/bin/ruff check .
 ```
 
@@ -197,9 +203,9 @@ All API integration and Flask client tests run offline using `unittest.mock` so 
 
 - Strict `Content-Security-Policy` (`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'`) with zero external script, font, style, or tile origins.
 - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`.
-- Regex, type, length (`[:100]`), and coordinate-range validation before outbound API calls.
-- Bounded in-process `OrderedDict` cache (200-entry limit) preventing unbounded memory growth.
-- Dynamic DOM text rendered safely via text nodes / HTML escaping; health sensitivity profiles and pinned comparison cities stay client-side in `localStorage` with zero server-side tracking.
+- Regex, type, length (`[:100]`), and coordinate-range validation before outbound API calls, plus structured JSON HTTP error responses under `/api/*`.
+- Thread-safe bounded `OrderedDict` cache (200-entry limit) preventing unbounded memory growth or worker race conditions.
+- Dynamic DOM text built strictly through `createElement` / `createElementNS` / `textContent` / `replaceChildren` with zero `innerHTML` assignments; health sensitivity profiles and pinned comparison cities stay client-side in `localStorage` with zero server-side tracking.
 
 ## 10. Responsive Design & Size Constraint
 

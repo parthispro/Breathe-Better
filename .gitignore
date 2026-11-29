@@ -37,6 +37,7 @@ venv.bak/
 .coverage
 .coverage.*
 coverage.xml
+coverage.lcov
 *.coveragerc
 htmlcov/
 .tox/
@@ -77,6 +78,8 @@ flask_session/
 *.orig
 *.rej
 node_modules/
+.eslintcache
+npm-debug.log*
 
 # ── Submission & Archives ────────────────────────────────────
 *.zip
@@ -93,3 +96,4 @@ For_user.md
 *plan*.md
 *Plan*.md
 walkthrough*.md
+Walkthrough*.md

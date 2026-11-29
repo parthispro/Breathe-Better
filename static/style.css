@@ -22,6 +22,13 @@
   --aqi-very-poor:    #dc2626;
   --aqi-severe:       #7e22ce;
 
+  --danger:           #ef4444;
+  --danger-text:      #fca5a5;
+  --danger-sub:       #fecaca;
+  --amber:            #ca8a04;
+  --amber-text:       #fde047;
+  --amber-sub:        #fef08a;
+
   --sp-xs: 0.35rem;
   --sp-sm: 0.65rem;
   --sp-md: 1.15rem;
@@ -210,7 +217,7 @@ a:hover { color: var(--brand-hover); }
   transition: background var(--ease), color var(--ease);
 }
 .suggestion-compare-btn:hover { background: var(--brand-dim); }
-.suggestion-compare-btn.in-compare { color: #fca5a5; }
+.suggestion-compare-btn.in-compare { color: var(--danger-text); }
 .suggestion-compare-btn.in-compare:hover { background: rgba(239, 68, 68, 0.16); }
 
 .tab-bar {
@@ -244,7 +251,7 @@ a:hover { color: var(--brand-hover); }
 }
 .aqi-alert-banner {
   background: color-mix(in srgb, #dc2626 15%, var(--bg-card));
-  border: 1.5px solid #ef4444;
+  border: 1.5px solid var(--danger);
   border-radius: var(--r-md);
   padding: 1rem 1.25rem;
   display: flex;
@@ -252,19 +259,19 @@ a:hover { color: var(--brand-hover); }
   gap: 1rem;
   margin-bottom: var(--sp-md);
 }
-.alert-content strong { color: #fca5a5; font-size: 1.05rem; display: block; margin-bottom: 0.15rem; }
-.alert-content p      { color: #fecaca; font-size: 0.95rem; }
+.alert-content strong { color: var(--danger-text); font-size: 1.05rem; display: block; margin-bottom: 0.15rem; }
+.alert-content p      { color: var(--danger-sub); font-size: 0.95rem; }
 
 .aqi-alert-banner.amber-advisory {
   background: color-mix(in srgb, #ca8a04 12%, var(--bg-card));
-  border-color: #ca8a04;
+  border-color: var(--amber);
 }
-.aqi-alert-banner.amber-advisory .alert-content strong { color: #fde047; }
-.aqi-alert-banner.amber-advisory .alert-content p      { color: #fef08a; }
+.aqi-alert-banner.amber-advisory .alert-content strong { color: var(--amber-text); }
+.aqi-alert-banner.amber-advisory .alert-content p      { color: var(--amber-sub); }
 
 .error-panel {
   background:    color-mix(in srgb, #dc2626 12%, var(--bg-card));
-  border:        1.5px solid #ef4444;
+  border:        1.5px solid var(--danger);
   border-radius: var(--r-md);
   padding:       var(--sp-lg);
   text-align:    center;
@@ -387,8 +394,8 @@ a:hover { color: var(--brand-hover); }
 .pin-city-btn:hover { border-color: var(--brand); background: var(--brand-dim); }
 .pin-city-btn.is-pinned {
   background: rgba(239, 68, 68, 0.14);
-  color: #fca5a5;
-  border-color: #ef4444;
+  color: var(--danger-text);
+  border-color: var(--danger);
 }
 
 .dominant-pollutant {
@@ -547,8 +554,8 @@ a:hover { color: var(--brand-hover); }
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
 }
-.vent-tier-pill.tier-high { background: rgba(220, 38, 38, 0.18); border-color: #ef4444; color: #fca5a5; }
-.vent-tier-pill.tier-mod  { background: rgba(202, 138, 4, 0.18); border-color: #ca8a04; color: #fde047; }
+.vent-tier-pill.tier-high { background: rgba(220, 38, 38, 0.18); border-color: var(--danger); color: var(--danger-text); }
+.vent-tier-pill.tier-mod  { background: rgba(202, 138, 4, 0.18); border-color: var(--amber); color: var(--amber-text); }
 .vent-tier-pill.tier-good { background: rgba(22, 163, 74, 0.18); border-color: #16a34a; color: #4ade80; }
 
 .vent-grid {
@@ -603,7 +610,7 @@ a:hover { color: var(--brand-hover); }
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--text-dim);
+  background: var(--dot-color, var(--text-dim));
   flex-shrink: 0;
 }
 .comp-score { font-size: 1.85rem; font-weight: 900; color: #ffffff; line-height: 1; }
@@ -687,7 +694,7 @@ a:hover { color: var(--brand-hover); }
 .kids-safety-note {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #fde047;
+  color: var(--amber-text);
 }
 .kids-tiers {
   display: flex;
@@ -857,8 +864,8 @@ a:hover { color: var(--brand-hover); }
 
 .shared-grid-notice {
   background: color-mix(in srgb, #ca8a04 12%, var(--bg-card));
-  border: 1px solid #ca8a04;
-  color: #fde047;
+  border: 1px solid var(--amber);
+  color: var(--amber-text);
   border-radius: var(--r-sm);
   padding: 0.75rem 1rem;
   font-size: 0.9rem;
@@ -905,8 +912,8 @@ a:hover { color: var(--brand-hover); }
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  min-width: 40px;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -914,8 +921,8 @@ a:hover { color: var(--brand-hover); }
   transition: border-color var(--ease), color var(--ease), background var(--ease);
 }
 .compare-remove-btn:hover {
-  border-color: #ef4444;
-  color: #fca5a5;
+  border-color: var(--danger);
+  color: var(--danger-text);
   background: rgba(239, 68, 68, 0.12);
 }
 

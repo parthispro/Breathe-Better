@@ -1,5 +1,4 @@
-"""
-Integration tests for api.py using unittest.mock.
+"""Integration tests for api.py using unittest.mock.
 
 Run:
     python3 -m pytest tests/test_api.py -v --cov=api --cov-report=term-missing
@@ -8,7 +7,14 @@ Run:
 import unittest
 from unittest.mock import MagicMock, patch
 
-from requests.exceptions import ConnectionError, RequestException, Timeout
+from requests.exceptions import (
+    ConnectionError as RequestsConnectionError,
+)
+from requests.exceptions import (
+    HTTPError,
+    RequestException,
+    Timeout,
+)
 
 from api import (
     APIError,
@@ -28,7 +34,6 @@ def _mock_response(json_data: dict, status_code: int = 200) -> MagicMock:
     mock.status_code = status_code
     mock.raise_for_status = MagicMock()
     if status_code >= 400:
-        from requests.exceptions import HTTPError
         mock.raise_for_status.side_effect = HTTPError(response=mock)
     return mock
 
@@ -125,7 +130,7 @@ class TestGeocode(unittest.TestCase):
 
     @patch("api.requests.get")
     def test_connection_error_raises_api_error(self, mock_get):
-        mock_get.side_effect = ConnectionError("No route to host")
+        mock_get.side_effect = RequestsConnectionError("No route to host")
         with self.assertRaises(APIError):
             geocode("Mumbai")
 
@@ -333,8 +338,33 @@ class TestGetAirQualityBatch(unittest.TestCase):
     @patch("api.requests.get")
     def test_timeout_raises_api_error(self, mock_get):
         mock_get.side_effect = Timeout()
-        with self.assertRaises(APIError):
+        with self.assertRaises(APIError) as ctx:
             get_air_quality_batch([(28.65, 77.23), (19.08, 72.88)])
+        self.assertIsInstance(ctx.exception.__cause__, Timeout)
+
+    @patch("api.requests.get")
+    def test_invalid_json_body_raises_api_error(self, mock_get):
+        mock_resp = _mock_response({})
+        mock_resp.json.side_effect = ValueError("Expecting value")
+        mock_get.return_value = mock_resp
+        with self.assertRaises(APIError):
+            geocode("Delhi")
+
+    @patch("api.requests.get")
+    def test_batch_rejects_non_list_or_dict_payload(self, mock_get):
+        mock_get.return_value = _mock_response("invalid")
+        with self.assertRaises(APIError):
+            get_air_quality_batch([(28.65, 77.23)])
+
+    @patch("api.requests.get")
+    def test_batch_skips_non_dict_entries(self, mock_get):
+        mock_get.return_value = _mock_response([
+            "bad-entry",
+            {"latitude": 19.1, "longitude": 72.9, "current": {"pm2_5": 25.0}},
+        ])
+        result = get_air_quality_batch([(28.65, 77.23), (19.08, 72.88)])
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["lat"], 19.08)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,4 @@
-"""
-Unit tests for aqi.py — CPCB AQI sub-index calculations.
+"""Unit tests for aqi.py — CPCB AQI sub-index calculations.
 
 Run:
     python3 -m pytest tests/test_aqi.py -v --cov=aqi --cov-report=term-missing
@@ -155,7 +154,7 @@ class TestCalculateAQI(unittest.TestCase):
         self.assertEqual(result["category"], "Unknown")
 
     def test_all_none_returns_unknown(self):
-        m = {k: None for k in ("pm2_5", "pm10", "no2", "o3", "co", "so2")}
+        m = dict.fromkeys(("pm2_5", "pm10", "no2", "o3", "co", "so2"))
         result = calculate_aqi(m)
         self.assertIsNone(result["aqi"])
 
@@ -207,7 +206,9 @@ class TestGetCategory(unittest.TestCase):
 class TestGetRecommendation(unittest.TestCase):
     """get_recommendation() — all categories and fallback."""
 
-    KNOWN: typing.ClassVar[list[str]] = ["Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe"]
+    KNOWN: typing.ClassVar[list[str]] = [
+        "Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe",
+    ]
 
     def test_all_known_categories_have_required_keys(self):
         for cat in self.KNOWN:
@@ -244,7 +245,7 @@ class TestGetRecommendation(unittest.TestCase):
 
 
 class TestGetAgeAndKidsGuidance(unittest.TestCase):
-    """get_age_and_kids_guidance() — all categories, tiers, and 0–4 safety rules."""
+    """get_age_and_kids_guidance() — all categories, tiers, and 0-4 safety rules."""
 
     KNOWN: typing.ClassVar[list[str]] = [
         "Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe",
@@ -352,6 +353,25 @@ class TestBuildAQIComparison(unittest.TestCase):
         self.assertEqual(comp["us_epa"]["category"], "Data unavailable")
         self.assertIsNone(comp["eu_eea"]["score"])
         self.assertEqual(comp["eu_eea"]["category"], "Data unavailable")
+
+
+class TestSubIndexGapInterpolation(unittest.TestCase):
+    """sub_index() handles continuous decimal values between integer breakpoints."""
+
+    def test_decimal_values_between_brackets_interpolate_smoothly(self):
+        cases = [
+            ("pm2_5", 30.05, 50.5),
+            ("pm10",  50.5,  50.5),
+            ("no2",   40.5,  50.5),
+            ("o3",    50.5,  50.5),
+            ("co",    1.05,  50.5),
+            ("so2",   40.5,  50.5),
+        ]
+        for pollutant, conc, expected in cases:
+            with self.subTest(pollutant=pollutant, conc=conc):
+                val = sub_index(pollutant, conc)
+                self.assertIsNotNone(val)
+                self.assertAlmostEqual(val, expected, places=2)
 
 
 if __name__ == "__main__":
